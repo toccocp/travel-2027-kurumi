@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#d97e9b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-mine.png">
+<title>くるみ割り人形 東京日帰り</title>
+<style>
+/* =====================================================
+   ★パレット：旅行先の雰囲気に合わせてここ「だけ」変える
+   ルール：全体は必ず「パステルカラーで優しい雰囲気」を保つ。
+   ビビッドな原色・強いコントラストにしない。旅行先で色相だけ選ぶ：
+   （例）海=パステル水色 / 山・高原=パステルグリーン /
+         テーマパーク=パステルピンク×レモン / 温泉・秋=くすみオレンジ /
+         雪=アイスブルー
+   ===================================================== */
+:root{
+  --bg1:#fdeef2;        /* 背景グラデ上（パステルピンク） */
+  --bg2:#e9f6ef;        /* 背景グラデ下（パステルミント） */
+  --card:#fffdfc;       /* カード背景 */
+  --text:#5d4a55;       /* 本文（やわらかい焦げ茶グレー） */
+  --sub:#a68e9a;        /* 補助テキスト */
+  --line:#f2e3e8;       /* 罫線 */
+  --accent:#d97e9b;     /* メインアクセント（見出し・選択タブ・くすみピンク） */
+  --accent-soft:#fbe7ee;/* アクセント薄 */
+  --done:#8fcbaa;       /* 完了（パステルグリーン） */
+  /* 予定の種類ごとの色（すべてパステル） */
+  --c-meal:#f5bd7e;     /* 食事 */
+  --c-move:#bcc7d1;     /* 移動 */
+  --c-fun:#93cbe8;      /* あそび・観光 */
+  --c-stay:#c8b3e6;     /* 宿 */
+  --c-other:#dcd5da;    /* その他 */
+  --c-souvenir:#f3abc4; /* お土産 */
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  background:linear-gradient(170deg, var(--bg1), var(--bg2));
+  background-attachment:fixed;
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+main{ max-width:520px; margin:0 auto; padding:0 14px; }
+
+/* ---- ヘッダー ---- */
+header{
+  max-width:520px; margin:0 auto; padding:22px 18px 10px;
+  text-align:center;
+}
+header h1{ margin:0; font-size:22px; letter-spacing:.05em; color:var(--accent); }
+#trip-dates{ margin-top:4px; font-size:13px; color:var(--sub); }
+#countdown{
+  display:inline-block; margin-top:10px; padding:5px 16px;
+  background:var(--card); border-radius:999px;
+  font-size:14px; font-weight:600; color:var(--accent);
+  box-shadow:0 2px 8px rgba(30,58,74,.08);
+}
+
+/* ---- カード共通 ---- */
+.card{
+  background:var(--card); border-radius:16px; padding:16px;
+  margin:12px 0; box-shadow:0 2px 10px rgba(30,58,74,.07);
+}
+.card h2{
+  margin:0 0 10px; font-size:15px; color:var(--accent);
+  display:flex; align-items:center; gap:6px;
+}
+.muted{ color:var(--sub); font-size:12px; }
+
+/* ---- タブ切り替え ---- */
+.tab-panel{ display:none; }
+.tab-panel.active{ display:block; }
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:10;
+  display:flex; justify-content:center; gap:4px;
+  background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.bottom-nav button{
+  flex:1; max-width:120px; border:none; background:none;
+  font-family:inherit; font-size:11px; color:var(--sub);
+  padding:6px 2px; border-radius:12px; cursor:pointer;
+}
+.bottom-nav button .ico{ display:block; font-size:20px; margin-bottom:2px; }
+.bottom-nav button.active{ color:var(--accent); background:var(--accent-soft); font-weight:600; }
+
+/* ---- 旅程：日タブ ---- */
+#day-tabs, #okz-kid-tabs{ display:flex; gap:6px; margin:14px 0 4px; overflow-x:auto; }
+#day-tabs button, #okz-kid-tabs button{
+  border:none; background:var(--card); color:var(--sub);
+  font-family:inherit; font-size:13px; font-weight:600;
+  padding:8px 14px; border-radius:999px; white-space:nowrap; cursor:pointer;
+  box-shadow:0 1px 4px rgba(30,58,74,.06);
+}
+#day-tabs button.active, #okz-kid-tabs button.active{ background:var(--accent); color:#fff; }
+#okz-kid-tabs button{ font-size:20px; padding:6px 20px; }  /* 絵文字だけなので大きめに */
+
+/* ---- 旅程：タイムライン ---- */
+.tl{ list-style:none; margin:0; padding:0; }
+.tl li{
+  position:relative; display:flex; gap:10px; align-items:flex-start;
+  padding:9px 0; border-bottom:1px dashed var(--line);
+}
+.tl li:last-child{ border-bottom:none; }
+.tl .dot{
+  flex:none; width:10px; height:10px; border-radius:50%;
+  margin-top:6px; background:var(--c-other);
+}
+.tl .dot.meal{ background:var(--c-meal); } .tl .dot.move{ background:var(--c-move); }
+.tl .dot.fun{ background:var(--c-fun); }  .tl .dot.stay{ background:var(--c-stay); }
+.tl .time{ flex:none; width:48px; font-weight:700; font-size:14px; margin-top:1px; }
+.tl .body{ flex:1; font-size:14px; }
+.tl .note{ font-size:12px; color:var(--sub); margin-top:2px; }
+.tl input[type=checkbox]{
+  flex:none; width:20px; height:20px; margin-top:1px; accent-color:var(--done);
+}
+.tl li.done .body, .tl li.done .time{ opacity:.45; text-decoration:line-through; }
+.legend{ display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--sub); margin-top:8px; }
+.legend span::before{
+  content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
+  margin-right:4px; background:var(--c-other);
+}
+.legend .meal::before{ background:var(--c-meal); } .legend .move::before{ background:var(--c-move); }
+.legend .fun::before{ background:var(--c-fun); }   .legend .stay::before{ background:var(--c-stay); }
+
+/* ---- 持ち物 ---- */
+.pk-head{ display:flex; align-items:center; justify-content:space-between; }
+.pk-prog{ font-size:12px; color:var(--sub); font-weight:600; }
+.pk-list{ list-style:none; margin:8px 0 0; padding:0; }
+.pk-list li{
+  display:flex; align-items:center; gap:10px;
+  padding:8px 0; border-bottom:1px dashed var(--line); font-size:14px;
+}
+.pk-list li:last-child{ border-bottom:none; }
+.pk-list input[type=checkbox]{ width:20px; height:20px; accent-color:var(--done); }
+.pk-list li.done .pk-name{ opacity:.45; text-decoration:line-through; }
+.pk-name{ flex:1; }
+.pk-del{
+  border:none; background:none; color:var(--sub); font-size:14px;
+  padding:4px 8px; cursor:pointer;
+}
+.pk-add{ display:flex; gap:8px; margin-top:10px; }
+.pk-add input{
+  flex:1; border:1px solid var(--line); border-radius:10px;
+  padding:9px 12px; font-family:inherit; font-size:14px; background:#fbfdfe;
+}
+.pk-add button{
+  border:none; background:var(--accent); color:#fff; font-family:inherit;
+  font-size:13px; font-weight:600; padding:0 16px; border-radius:10px; cursor:pointer;
+}
+.btn-row{ display:flex; gap:10px; margin:14px 0 4px; }
+.btn-sub{
+  flex:1; border:1px solid var(--line); background:var(--card); color:var(--sub);
+  font-family:inherit; font-size:12px; padding:10px; border-radius:12px; cursor:pointer;
+}
+
+/* ---- 宿・メモ ---- */
+.stay-name{ font-weight:700; font-size:15px; }
+.stay-row{ font-size:13px; margin-top:4px; }
+.stay-row a{ color:var(--accent); }
+.tips li{ font-size:13px; margin:6px 0; }
+#free-memo{
+  width:100%; min-height:110px; border:1px solid var(--line); border-radius:12px;
+  padding:10px 12px; font-family:inherit; font-size:14px; background:#fbfdfe; resize:vertical;
+}
+
+/* ---- 予算サマリーカード（おこづかい・お金で共用） ---- */
+.sum-card{ text-align:center; }
+.sum-card .big{ font-size:26px; font-weight:800; letter-spacing:.02em; }
+.sum-card .big.over{ color:#e05c5c; }
+.sum-grid{ display:flex; justify-content:space-around; margin-top:10px; font-size:12px; color:var(--sub); }
+.sum-grid b{ display:block; font-size:15px; color:var(--text); margin-top:2px; }
+.sum-bar{ height:8px; background:var(--accent-soft); border-radius:99px; margin-top:12px; overflow:hidden; }
+.sum-bar div{ height:100%; background:var(--accent); border-radius:99px; transition:width .3s; }
+.sum-bar div.over{ background:#e05c5c; }
+.link-btn{ border:none; background:none; color:var(--accent); font-size:12px; cursor:pointer; font-family:inherit; }
+input.err{ border-color:#e05c5c !important; background:#fdf0f0 !important; }
+
+/* ---- おこづかい ---- */
+.okz-list{ list-style:none; margin:0; padding:0; }
+.okz-list li{ padding:10px 0; border-bottom:1px dashed var(--line); }
+.okz-list li:last-child{ border-bottom:none; }
+.okz-top{ display:flex; align-items:baseline; gap:8px; }
+.okz-name{ flex:1; font-weight:700; font-size:14px; }
+.okz-price{ font-weight:700; font-size:14px; }
+.okz-info{ font-size:12px; color:var(--sub); margin-top:3px; }
+.okz-btns{ display:flex; gap:8px; margin-top:8px; align-items:center; }
+.okz-btns button{
+  border:1px solid var(--line); background:#fbfdfe; color:var(--sub);
+  border-radius:999px; padding:6px 14px; font-size:12px; font-family:inherit; cursor:pointer;
+}
+.okz-btns button.on-decided{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700; }
+.okz-btns button.on-bought{ background:var(--done); border-color:var(--done); color:#fff; font-weight:700; }
+
+/* ---- 入力フォーム（おこづかい・お土産・お金で共用） ---- */
+.form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.form-grid input, .form-grid select{
+  border:1px solid var(--line); border-radius:10px; padding:9px 10px;
+  font-family:inherit; font-size:14px; background:#fbfdfe; width:100%;
+}
+.form-grid .full{ grid-column:1 / -1; }
+.form-grid button{
+  grid-column:1 / -1; border:none; background:var(--accent); color:#fff;
+  font-family:inherit; font-size:14px; font-weight:600; padding:11px; border-radius:10px; cursor:pointer;
+}
+.form-grid button.cancel{ background:none; border:1px solid var(--line); color:var(--sub); font-weight:400; }
+
+/* ---- やることリスト・移動メモ ---- */
+.steps{ margin:0; padding-left:20px; }
+.steps li{ font-size:13px; margin:7px 0; }
+
+/* ==MONEY== */
+.exp-list li.editing{ background:var(--accent-soft); border-radius:10px; padding-left:6px; padding-right:6px; }
+.cat-totals{ display:flex; flex-wrap:wrap; gap:6px; }
+.cat-chip{
+  font-size:11px; font-weight:600; color:#fff; padding:4px 10px; border-radius:999px;
+  background:var(--c-other);
+}
+.exp-date{ font-size:12px; font-weight:700; color:var(--sub); margin:12px 0 2px; }
+.exp-list{ list-style:none; margin:0; padding:0; }
+.exp-list li{
+  display:flex; align-items:center; gap:8px; padding:7px 0;
+  border-bottom:1px dashed var(--line); font-size:13px;
+}
+.exp-cat{ flex:none; width:8px; height:8px; border-radius:50%; background:var(--c-other); }
+.exp-memo{ flex:1; }
+.exp-amt{ font-weight:700; }
+/* ==/MONEY== */
+footer{ text-align:center; font-size:11px; color:var(--sub); padding:18px 0 6px; }
+</style>
+</head>
+<body>
+
+<main>
+
+  <!-- ====== 旅程タブ ====== -->
+  <section id="tab-schedule" class="tab-panel">
+    <nav id="day-tabs"></nav>
+    <div id="day-panels"></div>
+    <div class="legend">
+      <span class="meal">食事</span><span class="move">移動</span>
+      <span class="fun">あそび</span><span class="stay">宿</span>
+    </div>
+  </section>
+
+  <!-- ====== 持ち物タブ ====== -->
+  <section id="tab-packing" class="tab-panel">
+    <div id="packing-sections"></div>
+    <div class="btn-row">
+      <button class="btn-sub" onclick="resetPackingChecks()">チェックを全部外す</button>
+    </div>
+    <p class="muted">※持ち物は追加はできますが消せません（「書いてないから忘れた」を防ぐため）。チェックや追加は、それぞれのスマホの中に保存されます</p>
+  </section>
+
+  <!-- ====== 宿・メモタブ ====== -->
+  <section id="tab-memo" class="tab-panel">
+    <div id="stay-cards"></div>
+    <div class="card" id="hotel-tasks-card">
+      <h2>🛎️ ホテルについたらやること</h2>
+      <ul class="pk-list" id="hotel-tasks-list"></ul>
+    </div>
+    <div id="transit-cards"></div>
+    <div class="card" id="contacts-card">
+      <h2>📞 連絡先</h2>
+      <div id="contact-rows"></div>
+    </div>
+    <div class="card" id="tips-card">
+      <h2>💡 メモ・注意</h2>
+      <ul class="tips" id="tips-list"></ul>
+    </div>
+    <div class="card">
+      <h2>📝 自由メモ</h2>
+      <textarea id="free-memo" placeholder="気づいたことをメモ（自動保存）"></textarea>
+      <p class="muted">このメモは自分のスマホの中だけに保存されます</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <!-- 旅程 → メモ → 持ち物 -->
+  <button data-tab="schedule"><span class="ico">🗓️</span>旅程</button>
+  <button data-tab="memo"><span class="ico">📝</span>メモ</button>
+  <button data-tab="packing"><span class="ico">🎒</span>持ち物</button>
+</nav>
+
+<footer id="trip-footer"></footer>
+
+<script>
+/* =====================================================
+   ★TRIP_DATA：旅行ごとにここ「だけ」書き換える。
+   下のJS本体は原則いじらない（機能追加の依頼があった時のみ）。
+   - id: 英数字のみ。localStorageのキーになるので旅行ごとに変える
+   - 予定type: meal(食事) / move(移動) / fun(あそび) / stay(宿) / other
+   - 公開ページに載せてはいけないもの：本名フルネーム・予約番号・
+     個人の電話番号・具体的な金額（宿や施設の電話番号はOK）
+   ===================================================== */
+const TRIP_DATA = {
+  id: "kurumi2027v4",
+  title: "くるみ割り人形 東京日帰り",
+  start: "2027-01-01",
+  end: "2027-01-01",
+  budget: 0,                 // ページ上で必要なら設定
+  // 出発前にすでに払った分（私用ページに初回だけ取り込まれる。旅行中の出費はページ上で追加）
+  expensesInitial: [],
+  days: [
+    { label: "1月1日", date: "2027-01-01", items: [
+      { time: "前日", type: "other", text: "スマホの準備", note: "座席指定済み。搭乗日前日にチェックイン用2次元コードを表示／iPhoneのWalletに追加／予約番号・便名を確認" },
+      { time: "06:00", type: "other", text: "起床", note: "スマホ・Wallet・予約番号を確認" },
+      { time: "07:30", type: "move", text: "自宅を車で出発", note: "福岡空港へ。家族の送迎で国内線ターミナルへ／駐車場は使わない" },
+      { time: "07:50", type: "move", text: "福岡空港 国内線ターミナル着", note: "スカイマークは1階カウンター。自動チェックイン機で搭乗券を発行", link: { url: "https://www.skymark.co.jp/ja/checkin/checkin_machine.html", label: "チェックイン機の写真と使い方（公式）" } },
+      { time: "08:15", type: "move", text: "保安検査を通過", note: "SKY004 福岡9:00発。搭乗口には8:50までに" },
+      { time: "09:00", type: "move", text: "スカイマーク SKY004 福岡発", note: "" },
+      { time: "10:25", type: "move", text: "羽田空港 第1ターミナル着", note: "スカイマークは第1ターミナル。北ウイングが中心" },
+      { time: "10:30", type: "other", text: "帰りの搭乗券を発券しておく", note: "場所は第1ターミナル2階 北ウイング・時計台4付近のスカイマークカウンター周辺。自動チェックイン機で、帰りの便（SKY027）の2次元コードをかざす" },
+      { time: "10:45", type: "meal", text: "羽田空港で昼食", note: "第1ターミナルで食事。11:45〜12:00ごろには駅へ" },
+      { time: "12:00", type: "move", text: "電車で初台へ（乗り換え1回）", note: "①京急の都営浅草線直通（成田空港・高砂など）で東日本橋。「逗子・葉山」行きには乗らない ②連絡通路で馬喰横山へ ③京王線直通（橋本・多摩センター・笹塚）で初台。「新宿」止まりには乗らない。約1時間〜1時間15分" },
+      { time: "13:15", type: "fun", text: "新国立劇場 到着目安", note: "13:30ごろを目安に、早く着いたらシアターショップWALTZ・写真・ドリンク" },
+      { time: "13:15", type: "other", text: "開場", note: "劇場内ショップ・ホワイエショップ。トイレを済ませて座席へ" },
+      { time: "14:00", type: "fun", text: "新国立劇場バレエ団『くるみ割り人形』", note: "オペラパレス／開演" },
+      { time: "16:10", type: "other", text: "終演予定", note: "トイレ・記念グッズ・写真。16:30ごろ初台駅へ" },
+      { time: "16:30", type: "move", text: "初台から羽田空港へ（乗り換え1回）", note: "①都営新宿線直通（本八幡・大島方面）で馬喰横山 ②連絡通路で東日本橋へ ③「羽田空港」行きに乗る。「西馬込」「三崎口」行きには乗らない。約1時間〜1時間20分" },
+      { time: "17:45", type: "meal", text: "羽田空港 第1ターミナル着・早めの夕食", note: "" },
+      { time: "18:45", type: "other", text: "LADURÉEでお土産", note: "第1ターミナル2階マーケットプレイス HANEDA STAR & LUXE。営業時間6:00〜20:00" },
+      { time: "19:00", type: "move", text: "保安検査", note: "スカイマーク専用保安検査場G。搭乗券がまだなら先に2階北ウイング・時計台4付近で発券（20:00発の30分前が締切）" },
+      { time: "19:10", type: "fun", text: "保安検査後にキッズスペース", note: "第1ターミナル2階の出発ゲートエリア。搭乗口番号を確認して遊ぶ" },
+      { time: "19:45", type: "move", text: "搭乗口へ", note: "北側サテライトなど搭乗口まで距離がある場合があるため早めに移動" },
+      { time: "20:00", type: "move", text: "スカイマーク SKY027 羽田発", note: "" },
+      { time: "21:55", type: "move", text: "福岡空港着", note: "家族の送迎車で帰宅" },
+    ]},
+  ],
+  // 国内旅行・日帰りパターン。分類はこの2つだけ。
+  packing: {
+    "持ち物": [
+      "チケット",
+      "ポリ袋5枚",
+      "ビニール袋2枚",
+      "ジップロック2枚",
+      "バンドエイド",
+      "紙とペン",
+      "ミニファイル",
+      "封筒",
+      "A4ファイル",
+      "ソーイングセット",
+      "※ハサミは持ち込まない",
+      "メジャー",
+      "リップクリーム",
+      "ヘアゴム",
+      "ヘアピン",
+      "モバイルバッテリー",
+      "ハンドタオル",
+      "ティッシュ",
+      "ウェットティッシュ",
+      "エコバック",
+      "折りたたみ傘",
+      "暇つぶし動画",
+      "ウェブチェックイン（WALLETへの追加）",
+    ],
+    "当日準備": [
+      "カイロ",
+      "防寒着",
+      "スマホ",
+      "財布",
+      "鍵",
+      "セルフチェックイン",
+      "メガネ",
+      "薬",
+      "ふわふわ",
+    ],
+  },
+  // こどものお小遣い（家族用ページにも表示。無い旅行では allowance ごと削除→タブが消える）
+  // kids = こどもごとの絵文字と最初のお小遣い額（増額はアプリ上でできる）
+  // 画面には絵文字だけを出し、名前などの文字表記はどこにも出さない（ユーザー確定。
+  // 1人目=上の子🍈・2人目=下の子🍒 で毎年固定）
+  // items = 使いみち候補（2人共通）。こどもが自分で決められるよう「説明・ある場所・価格」を入れる
+  // 買って帰るお土産（メモタブ・家族みんな見られる。チェックは端末ごと）
+  souvenirs: [
+    { to: "娘", item: "LADURÉEのマカロンまたは焼き菓子", budget: 0 },
+    { to: "家族", item: "新国立劇場のバレエ雑貨・公演プログラム", budget: 0 },
+  ],
+  // 日帰りのためホテル関連の項目は表示しない
+  hotelTasks: [],
+  // 娘さん用のお小遣い管理。初期予算は5,000円。
+  allowance: {
+    kids: [{ icon: "🍈", budget: 5000 }],
+    items: [
+      { name: "バレエのおみやげ", desc: "新国立劇場のショップで選ぶ", place: "新国立劇場", price: 2000 },
+      { name: "かわいいおみやげ", desc: "ママと相談して選ぶ", place: "羽田空港・劇場", price: 1500 },
+    ],
+  },
+  // 複雑な移動のくわしい説明（メモタブ・旅程の補足）
+  transitNotes: [
+    { title: "羽田空港 第1ターミナル → 新国立劇場", steps: [
+      "昼食後、地下の京急線『羽田空港第1・第2ターミナル駅』へ",
+      "『都営浅草線直通』に乗る。行き先が『成田空港・高砂』などの電車。『逗子・葉山』行きは横浜方面なので乗らない",
+      "土休日ダイヤの昼は毎時02・07・23・27・42・47分発（1時間に6本）",
+      "東日本橋で降りて改札を出て、案内表示の『都営新宿線』へ。連絡通路を歩いて馬喰横山駅に入る",
+      "笹塚・橋本方面の『京王線直通』（橋本・京王多摩センター・笹塚行き）に乗る。『新宿』止まりは見送る",
+      "新宿では降りずに、そのまま初台で降りる（乗り換えなし）",
+      "初台駅の中央口が新国立劇場に直結。エレベーターを使うなら東口へ。羽田から約1時間〜1時間15分",
+      "元日は特別ダイヤの可能性があるので、直前に乗換案内で確認する",
+    ]},
+    { title: "新国立劇場 → 羽田空港 第1ターミナル", steps: [
+      "16:10ごろ終演、16:30ごろ初台駅へ",
+      "京王新線の『都営新宿線直通（本八幡・大島方面）』に乗る。新宿では降りない",
+      "馬喰横山で降りて、連絡通路を歩いて都営浅草線の東日本橋駅へ",
+      "『羽田空港第1・第2ターミナル』行きに乗る。『西馬込』『三崎口』行きは羽田へ行かないので乗らない",
+      "土休日の16〜17時台の羽田行きは1時間に6本。行き先が合えば特急・快特もそのまま乗れる",
+      "17:45〜17:50ごろ羽田空港着を目標にする（元日は直前に乗換案内で確認）",
+      "夕食・LADURÉE購入は保安検査前に済ませる",
+      "スカイマーク専用保安検査場Gを通過し、搭乗口を確認する",
+    ]},
+  ],
+  stay: [],
+  contacts: [],
+  tips: [
+    "スカイマークは羽田第1ターミナル北ウイング・時計台4付近。専用保安検査場はG",
+    "羽田発SKY027は20:00発。羽田発は搭乗手続き・保安検査が出発30分前まで、搭乗口へは15分前までを目安にする",
+    "LADURÉE羽田空港第1ターミナル店は2階・保安検査前。買い物後に保安検査へ進む",
+    "キッズスペースは第1ターミナル2階の一般エリアと保安検査後にある",
+    "新国立劇場の開場は13:15。13:30ごろ到着を目安にし、早く着いたらショップや写真を楽しむ",
+    "飛行機の遅延時は、まずスカイマークの発着案内と劇場の開演時刻を確認する",
+  ],
+  moneyCategories: ["食事", "交通", "チケット", "お土産", "その他"],
+};
+
+/* ============ ここから下はJS本体（原則編集しない） ============ */
+const PAGE_PRIVATE = true;
+const K = (s) => `trip_${TRIP_DATA.id}_${s}`;
+// localStorageが使えない環境（プレビュー画面等）でも画面を開いている間は動くよう、
+// メモリ上の控え(MEM)にも常に書く。実機のSafariではlocalStorageに永続保存される。
+const MEM = {};
+const store = {
+  get(key, fallback){
+    try{
+      const v = localStorage.getItem(K(key));
+      if (v !== null) return JSON.parse(v);
+    }catch(e){}
+    return (K(key) in MEM) ? MEM[K(key)] : fallback;
+  },
+  set(key, val){
+    MEM[K(key)] = val;
+    try{ localStorage.setItem(K(key), JSON.stringify(val)); }catch(e){}
+  },
+};
+// 入力エラー時は赤くして知らせる（alertはプレビュー等で動かないため使わない）
+function flagInput(sel){
+  const el = document.querySelector(sel);
+  el.classList.add("err"); el.focus();
+  setTimeout(() => el.classList.remove("err"), 1200);
+}
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const yen = (n) => "¥" + Number(n).toLocaleString("ja-JP");
+
+/* ---- ヘッダー ---- */
+function fmtDate(iso){ const d = new Date(iso + "T00:00:00"); return `${d.getMonth()+1}/${d.getDate()}(${"日月火水木金土"[d.getDay()]})`; }
+function renderHeader(){
+  // 画面上部のタイトル・日付・カウントダウンは表示しない
+  document.title = TRIP_DATA.title;
+  $("#trip-footer").textContent = "";
+}
+
+/* ---- タブ切り替え ---- */
+function switchTab(name){
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  store.set("activeTab", name);
+  window.scrollTo(0, 0);
+}
+function initTabs(){
+  document.querySelectorAll(".bottom-nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  let saved = store.get("activeTab", "schedule");
+  if (!$("#tab-" + saved)) saved = "schedule";  // 保存されたタブがこのページに無い場合の保険
+  switchTab(saved);
+}
+
+/* ---- 旅程 ---- */
+function renderSchedule(){
+  const checks = store.get("checks", {});
+  $("#day-tabs").innerHTML = TRIP_DATA.days.map((d, i) =>
+    `<button data-day="${i}">${esc(d.label)} ${fmtDate(d.date).replace(/\(.+\)/,"")}</button>`).join("");
+  $("#day-panels").innerHTML = TRIP_DATA.days.map((d, i) => `
+    <div class="card day-panel" data-day="${i}">
+      <h2>📍 ${esc(d.label)}（${fmtDate(d.date)}）</h2>
+      <ul class="tl">
+        ${d.items.map((it, j) => {
+          const id = `d${i}-i${j}`;
+          const done = checks[id];
+          return `<li class="${done ? "done" : ""}">
+            <input type="checkbox" id="${id}" ${done ? "checked" : ""}>
+            <span class="dot ${esc(it.type)}"></span>
+            <span class="time">${esc(it.time)}</span>
+            <span class="body">${esc(it.text)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}${it.link ? `<div class="note"><a href="${esc(it.link.url)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(it.link.label)}</a></div>` : ""}</span>
+          </li>`;
+        }).join("")}
+      </ul>
+    </div>`).join("");
+  document.querySelectorAll('.tl input[type=checkbox]').forEach(cb => {
+    cb.onchange = () => {
+      const c = store.get("checks", {});
+      c[cb.id] = cb.checked;
+      store.set("checks", c);
+      cb.closest("li").classList.toggle("done", cb.checked);
+    };
+  });
+  document.querySelectorAll("#day-tabs button").forEach(b => b.onclick = () => switchDay(+b.dataset.day));
+  // 旅行中ならその日のタブを初期表示、それ以外は保存されたタブ
+  const today = new Date(); today.setHours(0,0,0,0);
+  let day = store.get("activeDay", 0);
+  TRIP_DATA.days.forEach((d, i) => { if (+new Date(d.date + "T00:00:00") === +today) day = i; });
+  if (day >= TRIP_DATA.days.length) day = 0;
+  switchDay(day);
+}
+function switchDay(i){
+  document.querySelectorAll("#day-tabs button").forEach(b => b.classList.toggle("active", +b.dataset.day === i));
+  document.querySelectorAll(".day-panel").forEach(p => p.style.display = (+p.dataset.day === i ? "block" : "none"));
+  store.set("activeDay", i);
+}
+
+/* ---- 持ち物 ---- */
+function getPacking(){
+  let p = store.get("packing", null);
+  if (!p) {
+    p = {};
+    Object.keys(TRIP_DATA.packing).forEach(person => {
+      p[person] = TRIP_DATA.packing[person].map(name => ({ n: name, c: false }));
+    });
+    store.set("packing", p);
+  }
+  return p;
+}
+function renderPacking(){
+  const p = getPacking();
+  $("#packing-sections").innerHTML = Object.keys(p).map(person => {
+    const items = p[person];
+    const done = items.filter(it => it.c).length;
+    return `<div class="card">
+      <div class="pk-head"><h2>🎒 ${esc(person)}</h2><span class="pk-prog">${done} / ${items.length}</span></div>
+      <ul class="pk-list">
+        ${items.map((it, j) => `<li class="${it.c ? "done" : ""}">
+          <input type="checkbox" data-person="${esc(person)}" data-idx="${j}" ${it.c ? "checked" : ""}>
+          <span class="pk-name">${esc(it.n)}</span>
+        </li>`).join("")}
+      </ul>
+      <div class="pk-add">
+        <input type="text" placeholder="持ち物を追加" data-person="${esc(person)}">
+        <button data-person="${esc(person)}">追加</button>
+      </div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll('.pk-list input[type=checkbox]').forEach(cb => {
+    cb.onchange = () => {
+      const p = getPacking();
+      p[cb.dataset.person][+cb.dataset.idx].c = cb.checked;
+      store.set("packing", p);
+      renderPacking();
+    };
+  });
+  document.querySelectorAll(".pk-add button").forEach(btn => {
+    btn.onclick = () => {
+      const input = btn.parentElement.querySelector("input");
+      const name = input.value.trim();
+      if (!name) return;
+      const p = getPacking();
+      p[btn.dataset.person].push({ n: name, c: false });
+      store.set("packing", p);
+      renderPacking();
+    };
+  });
+  document.querySelectorAll(".pk-add input").forEach(inp => {
+    inp.onkeydown = (e) => { if (e.key === "Enter") inp.parentElement.querySelector("button").click(); };
+  });
+}
+function resetPackingChecks(){
+  const p = getPacking();
+  Object.values(p).forEach(items => items.forEach(it => it.c = false));
+  store.set("packing", p);
+  renderPacking();
+}
+/* ---- おこづかい（こども2人対応・家族用ページにも表示） ----
+   使いみち候補(items)は共通、♥✓・おこづかい額・自分で追加した物はこどもごとに別。
+   数字の「のこり」は ✓かった で減り、バーは ♥きめた のぶん先に減っていく */
+function getOkzAll(){
+  const kids = (TRIP_DATA.allowance && TRIP_DATA.allowance.kids) || [];
+  const s = store.get("okz2", { kid: 0, kids: {} });
+  if (typeof s.kid !== "number" || s.kid < 0 || s.kid >= kids.length) s.kid = 0;
+  if (!s.kids) s.kids = {};
+  kids.forEach((k, i) => { if (!s.kids[i]) s.kids[i] = { budget: null, states: {}, extra: [] }; });
+  return s;
+}
+function okzKidData(s){ return s.kids[s.kid]; }
+function okzBudget(s){
+  const d = okzKidData(s);
+  return d.budget !== null ? d.budget : (TRIP_DATA.allowance.kids[s.kid].budget || 0);
+}
+function switchOkzKid(i){
+  const s = getOkzAll();
+  s.kid = i;
+  store.set("okz2", s);
+  renderOkozukai();
+}
+function renderOkozukai(){
+  const cfg = TRIP_DATA.allowance;
+  if (!cfg || !(cfg.kids || []).length){  // お小遣いを使わない旅行ではタブごと消す
+    document.querySelector('.bottom-nav button[data-tab="okozukai"]')?.remove();
+    $("#tab-okozukai")?.remove();
+    return;
+  }
+  const s = getOkzAll();
+  const d = okzKidData(s);
+  // こどもの切り替えタブ（1人のときは出さない）
+  // 切り替えボタンも見出しも絵文字のみ。名前の文字表記は出さない（ユーザー確定）
+  $("#okz-kid-tabs").innerHTML = cfg.kids.length > 1
+    ? cfg.kids.map((k, i) => `<button class="${i === s.kid ? "active" : ""}" onclick="switchOkzKid(${i})">${esc(k.icon || "🧒")}</button>`).join("")
+    : "";
+  $("#okz-kid-icon").textContent = cfg.kids[s.kid].icon || "🪙";
+  const rows = [];
+  let spent = 0, decided = 0;
+  cfg.items.forEach((it, i) => {
+    const st = d.states["p" + i] || {};
+    if (st.b) spent += it.price;
+    if (st.b || st.d) decided += it.price;
+    rows.push({ key: "p" + i, name: it.name, price: it.price, desc: it.desc, place: it.place, st, extraIdx: -1 });
+  });
+  d.extra.forEach((e, i) => {
+    if (e.b) spent += e.p;
+    if (e.b || e.d) decided += e.p;
+    rows.push({ key: "x" + i, name: e.n, price: e.p, desc: e.desc || "", place: e.place || "", st: { d: e.d, b: e.b }, extraIdx: i });
+  });
+  const budget = okzBudget(s);
+  const left = budget - spent;       // 「のこり」の数字は 実際にかった分 で減る
+  const planned = budget - decided;  // バーは かう！ときめた分 で先に減る
+  $("#okz-budget").textContent = yen(budget);
+  $("#okz-decided").textContent = yen(decided);
+  $("#okz-spent").textContent = yen(spent);
+  const leftEl = $("#okz-left");
+  leftEl.textContent = yen(left);
+  leftEl.classList.toggle("over", left < 0);
+  const fill = $("#okz-bar-fill");
+  fill.style.width = (budget > 0 ? Math.max(0, Math.min(100, planned / budget * 100)) : 0) + "%";
+  fill.classList.toggle("over", decided > budget);
+  $("#okz-list").innerHTML = rows.map(r => `
+    <li>
+      <div class="okz-top"><span class="okz-name">${esc(r.name)}</span><span class="okz-price">${yen(r.price)}</span></div>
+      ${r.desc || r.place ? `<div class="okz-info">${esc(r.desc)}${r.desc && r.place ? "　" : ""}${r.place ? "📍" + esc(r.place) : ""}</div>` : ""}
+      <div class="okz-btns">
+        <button class="${r.st.d ? "on-decided" : ""}" onclick="toggleOkz('${r.key}','d')">♥ かう！ときめた</button>
+        <button class="${r.st.b ? "on-bought" : ""}" onclick="toggleOkz('${r.key}','b')">✓ かった</button>
+        ${r.extraIdx >= 0 ? `<button class="pk-del" onclick="delOkzExtra(${r.extraIdx})">✕</button>` : ""}
+      </div>
+    </li>`).join("");
+}
+function toggleOkz(key, field){
+  const s = getOkzAll();
+  const d = okzKidData(s);
+  if (key[0] === "x"){
+    const e = d.extra[+key.slice(1)];
+    if (e) e[field] = !e[field];
+  } else {
+    const st = d.states[key] || {};
+    st[field] = !st[field];
+    d.states[key] = st;
+  }
+  store.set("okz2", s);
+  renderOkozukai();
+}
+function addOkzItem(){
+  const name = $("#okz-add-name").value.trim();
+  const price = parseInt($("#okz-add-price").value, 10);
+  if (!name){ flagInput("#okz-add-name"); return; }
+  if (isNaN(price) || price < 0){ flagInput("#okz-add-price"); return; }
+  const s = getOkzAll();
+  okzKidData(s).extra.push({
+    n: name, p: price,
+    place: $("#okz-add-place").value.trim(),
+    desc: $("#okz-add-desc").value.trim(),
+    d: false, b: false,
+  });
+  store.set("okz2", s);
+  ["#okz-add-name", "#okz-add-price", "#okz-add-place", "#okz-add-desc"].forEach(x => $(x).value = "");
+  renderOkozukai();
+}
+function delOkzExtra(i){
+  const s = getOkzAll();
+  okzKidData(s).extra.splice(i, 1);
+  store.set("okz2", s);
+  renderOkozukai();
+}
+function toggleOkzBudgetEdit(){
+  const box = $("#okz-budget-edit");
+  const show = box.style.display === "none";
+  box.style.display = show ? "flex" : "none";
+  $("#okz-budget-hint").style.display = show ? "" : "none";
+  if (show){ $("#okz-budget-input").value = okzBudget(getOkzAll()); $("#okz-budget-input").focus(); }
+}
+function saveOkzBudget(){
+  const n = parseInt($("#okz-budget-input").value, 10);
+  if (isNaN(n) || n < 0){ flagInput("#okz-budget-input"); return; }
+  const s = getOkzAll();
+  okzKidData(s).budget = n;
+  store.set("okz2", s);
+  toggleOkzBudgetEdit();
+  renderOkozukai();
+}
+
+/* ---- 宿・メモ ---- */
+function renderMemo(){
+  $("#stay-cards").innerHTML = TRIP_DATA.stay.map(s => `
+    <div class="card">
+      <h2>🏨 宿</h2>
+      <div class="stay-name">${esc(s.name)}</div>
+      <div class="stay-row">🕒 チェックイン ${esc(s.checkin)} ／ アウト ${esc(s.checkout)}</div>
+      <div class="stay-row">📍 <a href="https://maps.apple.com/?q=${encodeURIComponent(s.name + " " + s.address)}">${esc(s.address)}</a></div>
+      ${s.tel ? `<div class="stay-row">📞 <a href="tel:${esc(s.tel)}">${esc(s.tel)}</a></div>` : ""}
+      ${s.note ? `<div class="stay-row muted">${esc(s.note)}</div>` : ""}
+    </div>`).join("");
+  const contacts = TRIP_DATA.contacts || [];
+  $("#contacts-card").style.display = contacts.length ? "" : "none";
+  $("#contact-rows").innerHTML = contacts.map(c =>
+    `<div class="stay-row">${esc(c.label)}：<a href="tel:${esc(c.value)}">${esc(c.value)}</a></div>`).join("");
+  const tips = TRIP_DATA.tips || [];
+  $("#tips-card").style.display = tips.length ? "" : "none";
+  $("#tips-list").innerHTML = tips.map(t => `<li>${esc(t)}</li>`).join("");
+  const memo = $("#free-memo");
+  memo.value = store.get("memo", "");
+  memo.oninput = () => store.set("memo", memo.value);
+  renderHotelTasks();
+  renderTransit();
+}
+
+/* ---- ホテルについたらやること（チェックは端末ごと） ---- */
+function renderHotelTasks(){
+  const tasks = TRIP_DATA.hotelTasks || [];
+  if (!tasks.length){ $("#hotel-tasks-card").style.display = "none"; return; }
+  const checks = store.get("hotelChecks", {});
+  $("#hotel-tasks-list").innerHTML = tasks.map((t, i) => `
+    <li class="${checks[i] ? "done" : ""}">
+      <input type="checkbox" data-idx="${i}" ${checks[i] ? "checked" : ""}>
+      <span class="pk-name">${esc(t)}</span>
+    </li>`).join("");
+  document.querySelectorAll("#hotel-tasks-list input").forEach(cb => {
+    cb.onchange = () => {
+      const c = store.get("hotelChecks", {});
+      c[cb.dataset.idx] = cb.checked;
+      store.set("hotelChecks", c);
+      renderHotelTasks();
+    };
+  });
+}
+
+/* ---- 買って帰るお土産（家族みんな見られる・追加のみ削除なし・チェックは端末ごと） ---- */
+function getSouvenirs(){
+  let s = store.get("souvenirs", null);
+  if (!s){
+    s = (TRIP_DATA.souvenirs || []).map(x => ({ to: x.to, item: x.item || "", budget: x.budget || 0, c: false }));
+    store.set("souvenirs", s);
+  }
+  return s;
+}
+function renderSouvenirs(){
+  const list = getSouvenirs();
+  const done = list.filter(x => x.c).length;
+  $("#souv-prog").textContent = `${done} / ${list.length}`;
+  $("#souvenir-list").innerHTML = list.map((x, i) => `
+    <li class="${x.c ? "done" : ""}">
+      <input type="checkbox" data-idx="${i}" ${x.c ? "checked" : ""}>
+      <span class="pk-name">${esc(x.to)}に${x.item ? " " + esc(x.item) : ""}</span>
+      ${x.budget ? `<span class="okz-price">${yen(x.budget)}</span>` : ""}
+    </li>`).join("");
+  document.querySelectorAll("#souvenir-list input").forEach(cb => {
+    cb.onchange = () => {
+      const s = getSouvenirs();
+      s[+cb.dataset.idx].c = cb.checked;
+      store.set("souvenirs", s);
+      renderSouvenirs();
+    };
+  });
+}
+function addSouvenir(){
+  const to = $("#souv-to").value.trim();
+  if (!to){ flagInput("#souv-to"); return; }
+  const budget = parseInt($("#souv-budget").value, 10);
+  const s = getSouvenirs();
+  s.push({ to, item: $("#souv-item").value.trim(), budget: isNaN(budget) ? 0 : budget, c: false });
+  store.set("souvenirs", s);
+  ["#souv-to", "#souv-item", "#souv-budget"].forEach(x => $(x).value = "");
+  renderSouvenirs();
+}
+
+/* ---- 複雑な移動のくわしい説明 ---- */
+function renderTransit(){
+  const notes = TRIP_DATA.transitNotes || [];
+  $("#transit-cards").innerHTML = notes.map(n => `
+    <div class="card">
+      <h2>🚌 ${esc(n.title)}</h2>
+      <ol class="steps">${n.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol>
+    </div>`).join("");
+}
+
+/* ---- 起動 ---- */
+document.addEventListener("DOMContentLoaded", () => {
+  renderHeader();
+  renderSchedule();
+  renderPacking();
+  renderMemo();
+  initTabs();
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+});
+</script>
+
+<!-- ==MONEY== -->
+<script>
+/* ============ お金タブ（私用ページのみ） ============
+   金額データはすべてこの端末のlocalStorageに保存。
+   HTMLソースに使った金額が書かれることはない。 */
+const CAT_COLORS = { "食事":"var(--c-meal)", "交通":"var(--c-move)", "あそび":"var(--c-fun)", "お土産":"var(--c-souvenir)", "宿":"var(--c-stay)", "その他":"var(--c-other)" };
+
+function getExpenses(){ return store.get("expenses", []); }
+function getBudget(){ return store.get("budget", TRIP_DATA.budget || 0); }
+
+let expEditT = null;  // 編集中の記録（tの値）。nullなら新規追加モード
+
+function initMoney(){
+  $("#exp-cat").innerHTML = TRIP_DATA.moneyCategories.map(c => `<option>${esc(c)}</option>`).join("");
+  // 出発前にすでに払った分（TRIP_DATA.expensesInitial）を初回だけ取り込む
+  if (store.get("expenses", null) === null && (TRIP_DATA.expensesInitial || []).length){
+    store.set("expenses", TRIP_DATA.expensesInitial.map((e, i) =>
+      ({ d: e.d, t: i + 1, cat: e.cat, amt: e.amt, memo: e.memo || "" })));
+  }
+  renderMoney();
+}
+function toggleBudgetEdit(){
+  const box = $("#budget-edit");
+  const show = box.style.display === "none";
+  box.style.display = show ? "flex" : "none";
+  if (show){ $("#budget-input").value = getBudget(); $("#budget-input").focus(); }
+}
+function saveBudget(){
+  const n = parseInt($("#budget-input").value, 10);
+  if (isNaN(n) || n < 0){ flagInput("#budget-input"); return; }
+  store.set("budget", n);
+  $("#budget-edit").style.display = "none";
+  renderMoney();
+}
+function addExpense(){
+  const amt = parseInt($("#exp-amt").value, 10);
+  if (isNaN(amt) || amt <= 0){ flagInput("#exp-amt"); return; }
+  const exp = getExpenses();
+  if (expEditT !== null){
+    // 編集モード：既存の記録を書き換える
+    const e = exp.find(x => x.t === expEditT);
+    if (e){ e.amt = amt; e.cat = $("#exp-cat").value; e.memo = $("#exp-memo").value.trim(); }
+  } else {
+    const now = new Date();
+    exp.push({
+      d: `${now.getMonth()+1}/${now.getDate()}`,
+      t: Date.now(),
+      cat: $("#exp-cat").value,
+      amt: amt,
+      memo: $("#exp-memo").value.trim(),
+    });
+  }
+  store.set("expenses", exp);
+  cancelExpenseEdit();
+}
+function startExpenseEdit(t){
+  const e = getExpenses().find(x => x.t === t);
+  if (!e) return;
+  expEditT = t;
+  $("#exp-amt").value = e.amt;
+  $("#exp-cat").value = e.cat;
+  $("#exp-memo").value = e.memo;
+  $("#exp-form-title").textContent = `✏️ 記録を直す（${e.d}の分）`;
+  $("#exp-submit").textContent = "変更を保存";
+  $("#exp-cancel").style.display = "";
+  renderMoney();
+  $("#exp-form-title").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function cancelExpenseEdit(){
+  expEditT = null;
+  $("#exp-amt").value = ""; $("#exp-memo").value = "";
+  $("#exp-form-title").textContent = "✏️ 使ったら記録";
+  $("#exp-submit").textContent = "記録する";
+  $("#exp-cancel").style.display = "none";
+  renderMoney();
+}
+function delExpense(t){
+  store.set("expenses", getExpenses().filter(e => e.t !== t));
+  if (expEditT === t) cancelExpenseEdit(); else renderMoney();
+}
+function renderMoney(){
+  const exp = getExpenses();
+  const budget = getBudget();
+  const spent = exp.reduce((s, e) => s + e.amt, 0);
+  const left = budget - spent;
+  $("#money-budget").textContent = yen(budget);
+  $("#money-spent").textContent = yen(spent);
+  const leftEl = $("#money-left");
+  leftEl.textContent = yen(left);
+  leftEl.classList.toggle("over", left < 0);
+  const fill = $("#money-bar-fill");
+  const pct = budget > 0 ? Math.min(100, spent / budget * 100) : (spent > 0 ? 100 : 0);
+  fill.style.width = pct + "%";
+  fill.classList.toggle("over", spent > budget);
+  // カテゴリ別合計
+  const byCat = {};
+  exp.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + e.amt);
+  $("#cat-totals").innerHTML = Object.keys(byCat).length
+    ? Object.entries(byCat).map(([c, v]) =>
+        `<span class="cat-chip" style="background:${CAT_COLORS[c] || "var(--c-other)"}">${esc(c)} ${yen(v)}</span>`).join("")
+    : `<span class="muted">まだ記録がありません</span>`;
+  // 日付ごとの明細（新しい日が上）
+  const byDay = {};
+  exp.forEach(e => { (byDay[e.d] = byDay[e.d] || []).push(e); });
+  $("#exp-days").innerHTML = Object.keys(byDay).reverse().map(d => {
+    const items = byDay[d].slice().sort((a, b) => b.t - a.t);
+    const sum = items.reduce((s, e) => s + e.amt, 0);
+    return `<div class="exp-date">${esc(d)}　計 ${yen(sum)}</div>
+      <ul class="exp-list">
+        ${items.map(e => `<li class="${e.t === expEditT ? "editing" : ""}" onclick="startExpenseEdit(${e.t})">
+          <span class="exp-cat" style="background:${CAT_COLORS[e.cat] || "var(--c-other)"}"></span>
+          <span class="exp-memo">${esc(e.memo || e.cat)}</span>
+          <span class="exp-amt">${yen(e.amt)}</span>
+          <button class="pk-del" onclick="event.stopPropagation();delExpense(${e.t})">✕</button>
+        </li>`).join("")}
+      </ul>`;
+  }).join("");
+}
+</script>
+<!-- ==/MONEY== -->
+
+</body>
+</html>

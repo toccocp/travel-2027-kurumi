@@ -1,0 +1,17 @@
+{
+  "name": "くるみ割り人形 東京日帰り",
+  "short_name": "くるみ割り人形",
+  "start_url": "./mine-kurumi.html",
+  "display": "standalone",
+  "background_color": "#fdeef2",
+  "theme_color": "#d97e9b",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-mine.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
