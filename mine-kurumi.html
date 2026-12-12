@@ -815,8 +815,11 @@ function addSouvenir(){
 /* ---- 複雑な移動のくわしい説明 ---- */
 function renderTransit(){
   const notes = TRIP_DATA.transitNotes || [];
-  const mapUrl = l => "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(l.from) +
-    "&destination=" + encodeURIComponent(l.to) + "&travelmode=" + l.mode;
+  // 乗り換え（徒歩）は経路だと数mの表示になるため、乗り換え先の駅の場所を開く
+  const mapUrl = l => l.mode === "walking"
+    ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.to)
+    : "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(l.from) +
+      "&destination=" + encodeURIComponent(l.to) + "&travelmode=" + l.mode;
   $("#transit-cards").innerHTML = notes.map(n => `
     <div class="card">
       <h2>🚃 ${esc(n.title)}</h2>
@@ -825,7 +828,7 @@ function renderTransit(){
         <div class="leg">
           <h3>${esc(l.head)}</h3>
           <ul class="steps">${l.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ul>
-          <a class="map-btn" href="${esc(mapUrl(l))}" target="_blank" rel="noopener">📍 Googleマップで見る</a>
+          <a class="map-btn" href="${esc(mapUrl(l))}" target="_blank" rel="noopener">📍 ${l.mode === "walking" ? "乗り換え先の駅を地図で見る" : "Googleマップで経路を見る"}</a>
         </div>`).join("")}
     </div>`).join("");
 }
