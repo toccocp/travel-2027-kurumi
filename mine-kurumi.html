@@ -216,6 +216,9 @@ input.err{ border-color:#e05c5c !important; background:#fdf0f0 !important; }
 /* ---- やることリスト・移動メモ ---- */
 .steps{ margin:0; padding-left:20px; }
 .steps li{ font-size:13px; margin:7px 0; }
+.leg{ border-top:1px dashed var(--line); margin-top:12px; padding-top:10px; }
+.leg h3{ margin:0 0 4px; font-size:13px; }
+.map-btn{ display:inline-block; padding:8px 14px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:600; text-decoration:none; }
 
 /* ==MONEY== */
 .exp-list li.editing{ background:var(--accent-soft); border-radius:10px; padding-left:6px; padding-right:6px; }
@@ -398,25 +401,38 @@ const TRIP_DATA = {
   },
   // 複雑な移動のくわしい説明（メモタブ・旅程の補足）
   transitNotes: [
-    { title: "羽田空港 第1ターミナル → 新国立劇場", steps: [
-      "昼食後、地下の京急線『羽田空港第1・第2ターミナル駅』へ",
-      "『都営浅草線直通』に乗る。行き先が『成田空港・高砂』などの電車。『逗子・葉山』行きは横浜方面なので乗らない",
-      "土休日ダイヤの昼は毎時02・07・23・27・42・47分発（1時間に6本）",
-      "東日本橋で降りて改札を出て、案内表示の『都営新宿線』へ。連絡通路を歩いて馬喰横山駅に入る",
-      "笹塚・橋本方面の『京王線直通』（橋本・京王多摩センター・笹塚行き）に乗る。『新宿』止まりは見送る",
-      "新宿では降りずに、そのまま初台で降りる（乗り換えなし）",
-      "初台駅の中央口が新国立劇場に直結。エレベーターを使うなら東口へ。羽田から約1時間〜1時間15分",
-      "元日は特別ダイヤの可能性があるので、直前に乗換案内で確認する",
+    { title: "行き：羽田空港 → 新国立劇場", note: "乗り換えは1回（東日本橋 → 馬喰横山）。約1時間〜1時間15分", legs: [
+      { head: "① 羽田空港 → 東日本橋（A15）", from: "羽田空港第1・第2ターミナル駅", to: "東日本橋駅", mode: "transit", steps: [
+        "昼食後、地下の京急線『羽田空港第1・第2ターミナル駅』へ",
+        "『都営浅草線直通』に乗る。行き先が『成田空港・高砂』などの電車。『逗子・葉山』行きは横浜方面なので乗らない",
+        "土休日ダイヤの昼は毎時02・07・23・27・42・47分発（1時間に6本）",
+      ]},
+      { head: "② 乗り換え：東日本橋 → 馬喰横山（ばくろよこやま・S09）", from: "東日本橋駅", to: "馬喰横山駅", mode: "walking", steps: [
+        "東日本橋で降りて改札を出て、案内表示の『都営新宿線』へ",
+        "連絡通路を歩いて馬喰横山駅に入る",
+      ]},
+      { head: "③ 馬喰横山 → 初台", from: "馬喰横山駅", to: "初台駅", mode: "transit", steps: [
+        "笹塚・橋本方面の『京王線直通』（橋本・京王多摩センター・笹塚行き）に乗る。『新宿』止まりは見送る",
+        "新宿では降りずに、そのまま初台で降りる",
+        "初台駅の中央口が新国立劇場に直結。エレベーターを使うなら東口へ",
+        "元日は特別ダイヤの可能性があるので、直前に乗換案内で確認する",
+      ]},
     ]},
-    { title: "新国立劇場 → 羽田空港 第1ターミナル", steps: [
-      "16:10ごろ終演、16:30ごろ初台駅へ",
-      "京王新線の『都営新宿線直通（本八幡・大島方面）』に乗る。新宿では降りない",
-      "馬喰横山で降りて、連絡通路を歩いて都営浅草線の東日本橋駅へ",
-      "『羽田空港第1・第2ターミナル』行きに乗る。『西馬込』『三崎口』行きは羽田へ行かないので乗らない",
-      "土休日の16〜17時台の羽田行きは1時間に6本。行き先が合えば特急・快特もそのまま乗れる",
-      "17:45〜17:50ごろ羽田空港着を目標にする（元日は直前に乗換案内で確認）",
-      "夕食・LADURÉE購入は保安検査前に済ませる",
-      "スカイマーク専用保安検査場Gを通過し、搭乗口を確認する",
+    { title: "帰り：新国立劇場 → 羽田空港", note: "乗り換えは1回（馬喰横山 → 東日本橋）。約1時間〜1時間20分", legs: [
+      { head: "① 初台 → 馬喰横山（S09）", from: "初台駅", to: "馬喰横山駅", mode: "transit", steps: [
+        "16:10ごろ終演、16:30ごろ初台駅へ",
+        "京王新線の『都営新宿線直通（本八幡・大島方面）』に乗る。新宿では降りない",
+      ]},
+      { head: "② 乗り換え：馬喰横山 → 東日本橋（A15）", from: "馬喰横山駅", to: "東日本橋駅", mode: "walking", steps: [
+        "馬喰横山で降りて、連絡通路を歩いて都営浅草線の東日本橋駅へ",
+      ]},
+      { head: "③ 東日本橋 → 羽田空港", from: "東日本橋駅", to: "羽田空港第1・第2ターミナル駅", mode: "transit", steps: [
+        "『羽田空港第1・第2ターミナル』行きに乗る。『西馬込』『三崎口』行きは羽田へ行かないので乗らない",
+        "土休日の16〜17時台の羽田行きは1時間に6本。行き先が合えば特急・快特もそのまま乗れる",
+        "17:45〜17:50ごろ羽田空港着を目標にする（元日は直前に乗換案内で確認）",
+        "夕食・LADURÉE購入は保安検査前に済ませる",
+        "スカイマーク専用保安検査場Gを通過し、搭乗口を確認する",
+      ]},
     ]},
   ],
   stay: [],
@@ -799,10 +815,18 @@ function addSouvenir(){
 /* ---- 複雑な移動のくわしい説明 ---- */
 function renderTransit(){
   const notes = TRIP_DATA.transitNotes || [];
+  const mapUrl = l => "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(l.from) +
+    "&destination=" + encodeURIComponent(l.to) + "&travelmode=" + l.mode;
   $("#transit-cards").innerHTML = notes.map(n => `
     <div class="card">
-      <h2>🚌 ${esc(n.title)}</h2>
-      <ol class="steps">${n.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol>
+      <h2>🚃 ${esc(n.title)}</h2>
+      <div class="muted">${esc(n.note)}</div>
+      ${n.legs.map(l => `
+        <div class="leg">
+          <h3>${esc(l.head)}</h3>
+          <ul class="steps">${l.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ul>
+          <a class="map-btn" href="${esc(mapUrl(l))}" target="_blank" rel="noopener">📍 Googleマップで見る</a>
+        </div>`).join("")}
     </div>`).join("");
 }
 

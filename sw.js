@@ -1,4 +1,4 @@
-const CACHE_NAME = "kurumi-2027-v7";
+const CACHE_NAME = "kurumi-2027-v8";
 const APP_FILES = [
   "./mine-kurumi.html",
   "./manifest.webmanifest",
